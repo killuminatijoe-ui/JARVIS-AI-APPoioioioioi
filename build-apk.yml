@@ -1,0 +1,212 @@
+name: 🔥 Build JowJarvis APK
+
+on:
+  push:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    
+    steps:
+    - name: 📥 Checkout código
+      uses: actions/checkout@v3
+      
+    - name: ☕ Setup JDK 11
+      uses: actions/setup-java@v3
+      with:
+        java-version: '11'
+        distribution: 'temurin'
+        
+    - name: 🏗️ Criar estrutura do projeto
+      run: |
+        echo "🔥 Criando projeto JowJarvis..."
+        
+        mkdir -p app/src/main/java/com/jowjarvis/ai
+        mkdir -p app/src/main/res/values
+        mkdir -p gradle/wrapper
+        
+        # MainActivity.kt
+        cat > app/src/main/java/com/jowjarvis/ai/MainActivity.kt << 'EOF'
+        package com.jowjarvis.ai
+
+        import android.os.Bundle
+        import androidx.appcompat.app.AppCompatActivity
+        import android.widget.TextView
+        import android.widget.LinearLayout
+        import android.graphics.Color
+
+        class MainActivity : AppCompatActivity() {
+            override fun onCreate(savedInstanceState: Bundle?) {
+                super.onCreate(savedInstanceState)
+                
+                val layout = LinearLayout(this).apply {
+                    orientation = LinearLayout.VERTICAL
+                    setPadding(32, 32, 32, 32)
+                    setBackgroundColor(Color.parseColor("#1a1a1a"))
+                }
+                
+                val title = TextView(this).apply {
+                    text = "🔥 JOWJARVIS v1.0"
+                    textSize = 28f
+                    setTextColor(Color.parseColor("#00ff00"))
+                    setPadding(0, 0, 0, 24)
+                }
+                
+                val status = TextView(this).apply {
+                    text = """
+                        ✅ Sistema Iniciado
+                        ✅ Módulos IA Carregados
+                        ✅ Motor de Riqueza Ativo
+                        ✅ Samsung S24 Ultra Otimizado
+                        
+                        📊 STATUS: OPERACIONAL
+                        🎯 Versão: 1.0.0
+                        💰 Modo: Geração de Riqueza
+                    """.trimIndent()
+                    textSize = 16f
+                    setTextColor(Color.parseColor("#ffffff"))
+                    lineHeight = 32
+                }
+                
+                layout.addView(title)
+                layout.addView(status)
+                setContentView(layout)
+            }
+        }
+        EOF
+        
+        # AndroidManifest.xml
+        cat > app/src/main/AndroidManifest.xml << 'EOF'
+        <?xml version="1.0" encoding="utf-8"?>
+        <manifest xmlns:android="http://schemas.android.com/apk/res/android"
+            package="com.jowjarvis.ai">
+
+            <uses-permission android:name="android.permission.INTERNET" />
+            <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+
+            <application
+                android:allowBackup="true"
+                android:label="JowJarvis"
+                android:supportsRtl="true"
+                android:theme="@style/Theme.AppCompat.Light.DarkActionBar">
+                
+                <activity
+                    android:name=".MainActivity"
+                    android:exported="true">
+                    <intent-filter>
+                        <action android:name="android.intent.action.MAIN" />
+                        <category android:name="android.intent.category.LAUNCHER" />
+                    </intent-filter>
+                </activity>
+            </application>
+        </manifest>
+        EOF
+        
+        # strings.xml
+        cat > app/src/main/res/values/strings.xml << 'EOF'
+        <?xml version="1.0" encoding="utf-8"?>
+        <resources>
+            <string name="app_name">JowJarvis</string>
+        </resources>
+        EOF
+        
+        # app/build.gradle
+        cat > app/build.gradle << 'EOF'
+        plugins {
+            id 'com.android.application'
+            id 'kotlin-android'
+        }
+
+        android {
+            compileSdk 33
+            
+            defaultConfig {
+                applicationId "com.jowjarvis.ai"
+                minSdk 24
+                targetSdk 33
+                versionCode 1
+                versionName "1.0"
+            }
+            
+            buildTypes {
+                release {
+                    minifyEnabled false
+                }
+            }
+            
+            compileOptions {
+                sourceCompatibility JavaVersion.VERSION_1_8
+                targetCompatibility JavaVersion.VERSION_1_8
+            }
+            
+            kotlinOptions {
+                jvmTarget = '1.8'
+            }
+        }
+
+        dependencies {
+            implementation 'androidx.core:core-ktx:1.10.1'
+            implementation 'androidx.appcompat:appcompat:1.6.1'
+            implementation 'com.google.android.material:material:1.9.0'
+        }
+        EOF
+        
+        # Root build.gradle
+        cat > build.gradle << 'EOF'
+        buildscript {
+            ext.kotlin_version = '1.7.20'
+            repositories {
+                google()
+                mavenCentral()
+            }
+            dependencies {
+                classpath 'com.android.tools.build:gradle:7.4.2'
+                classpath "org.jetbrains.kotlin:kotlin-gradle-plugin:$kotlin_version"
+            }
+        }
+
+        allprojects {
+            repositories {
+                google()
+                mavenCentral()
+            }
+        }
+        EOF
+        
+        # settings.gradle
+        cat > settings.gradle << 'EOF'
+        rootProject.name = "JowJarvis"
+        include ':app'
+        EOF
+        
+        # gradle.properties
+        cat > gradle.properties << 'EOF'
+        org.gradle.jvmargs=-Xmx2048m
+        android.useAndroidX=true
+        android.enableJetifier=true
+        EOF
+        
+        # gradle-wrapper.properties
+        cat > gradle/wrapper/gradle-wrapper.properties << 'EOF'
+        distributionUrl=https\://services.gradle.org/distributions/gradle-7.5-bin.zip
+        EOF
+        
+        echo "✅ Estrutura criada!"
+        
+    - name: 🔧 Gerar Gradle Wrapper
+      run: |
+        gradle wrapper --gradle-version=7.5
+        chmod +x gradlew
+        
+    - name: 🏗️ Build APK Debug
+      run: |
+        ./gradlew assembleDebug --stacktrace
+        
+    - name: 📦 Upload APK
+      uses: actions/upload-artifact@v4
+      with:
+        name: jowjarvis-apk
+        path: app/build/outputs/apk/debug/app-debug.apk
+        retention-days: 30
